@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<title>Our Calendar</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='90'%3E💞%3C/text%3E%3C/svg%3E">
+<style>
+:root{--bg:#fbf0e4;--card:#fff;--ink:#3a2418;--accent:#c0561e;--accent2:#efc09a;--line:#ecd7c3;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;transition:background .6s,color .6s}
+.wrap{max-width:960px;margin:0 auto;padding:16px}
+.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
+h1{font-size:1.4rem;margin:0;font-weight:600;flex:1}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
+.bar{position:relative;height:16px;border-radius:99px;background:var(--accent2);margin:26px 0 30px}
+.fill{height:100%;border-radius:99px;background:var(--accent);transition:width .8s}
+.mk{position:absolute;top:-6px;width:3px;height:28px;background:var(--ink);border-radius:2px;opacity:.7}
+.mk span{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:.7rem;white-space:nowrap;opacity:.85}
+.mk.end span{transform:translateX(-100%);left:100%}
+.mk.start span{transform:none;left:0}
+.stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem}
+.stats b{color:var(--accent)}
+.nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
+.nav h2{flex:1;margin:0;font-size:1.3rem;text-align:center}
+button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px}
+button.pri{background:var(--accent);border-color:var(--accent);color:#fff}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.grid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.dow{text-align:center;font-size:.75rem;opacity:.7;padding:4px 0}
+.cell{min-height:84px;background:var(--card);border:1px solid var(--line);border-radius:10px;padding:4px;cursor:pointer;overflow:hidden;display:flex;flex-direction:column;gap:2px}
+.cell.out{opacity:.4}
+.cell.today{border:2px solid var(--accent)}
+.cell .n{font-size:.8rem;opacity:.8}
+.chip{font-size:.68rem;line-height:1.2;border-radius:6px;padding:2px 4px;background:var(--accent2);color:var(--ink);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;border:0;text-align:left;width:100%}
+.chip.sys{background:var(--accent);color:#fff}
+@media(max-width:560px){.cell{min-height:64px}.chip{font-size:.6rem;padding:1px 3px}.wrap{padding:10px}}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.45);display:none;align-items:center;justify-content:center;padding:16px;z-index:20}
+.ov.on{display:flex}
+.modal{background:var(--card);border-radius:16px;padding:18px;width:100%;max-width:380px}
+.modal label{display:block;font-size:.85rem;margin:10px 0 4px}
+.modal input[type=text],.modal input[type=date],.modal input[type=email],.modal input[type=password]{width:100%;font:inherit;padding:9px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.row{display:flex;gap:8px;justify-content:flex-end;margin-top:16px}
+.note{font-size:.8rem;opacity:.75;margin-top:8px}
+#banner{display:none;background:var(--accent2);border-radius:10px;padding:8px 12px;margin-bottom:12px;font-size:.85rem}
+#app{display:none}
+#login{min-height:80vh;display:flex;align-items:center;justify-content:center;padding:16px}
+#login .modal{max-width:340px;border:1px solid var(--line)}
+#lerr{color:var(--accent);font-size:.85rem;min-height:1.2em;margin-top:8px}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="modal">
+    <h3><span class="ico">🍂</span> Our Calendar</h3>
+    <label for="em">Email</label><input type="email" id="em" autocomplete="username">
+    <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">
+    <div id="lerr"></div>
+    <div class="row"><button class="pri" id="signin">Sign in</button></div>
+  </div>
+</div>
+
+<div class="wrap" id="app">
+  <div class="top">
+    <h1><span class="ico">🍂</span> Our Calendar</h1>
+    <button id="signout">Sign out</button>
+  </div>
+  <div id="banner"></div>
+  <div class="panel">
+    <div class="bar" id="bar"><div class="fill" id="fill" style="width:0"></div></div>
+    <div class="stats" id="stats"></div>
+  </div>
+  <div class="nav">
+    <button id="prev" aria-label="Previous month">‹</button>
+    <h2 id="title"></h2>
+    <button id="next" aria-label="Next month">›</button>
+    <button id="todayBtn">Today</button>
+    <button class="pri" id="addBtn">+ Add</button>
+  </div>
+  <div class="grid" id="grid"></div>
+</div>
+
+<div class="ov" id="ov"><div class="modal" id="modal"></div></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+/* ====== 1. PASTE YOUR SUPABASE VALUES HERE (Project Settings → API) ====== */
+const SUPABASE_URL="https://uwqanpevhdstmliqyedh.supabase.co";
+const SUPABASE_ANON_KEY="sb_publishable_hPXplH5-8sGaVqh5JoYOqA_GxmT4Sej";
+/* ======================================================================= */
+
+const START=new Date(2025,9,4), ENG=new Date(2028,8,15), WED=new Date(2030,4,15);
+const DAY=864e5, MN=["January","February","March","April","May","June","July","August","September","October","November","December"];
+const SEASONS={
+ winter:{i:"❄️",l:["#eef3f8","#fff","#1d2b3a","#4a7fb5","#a9c6e3","#d5e0ea"],d:["#101a24","#17232f","#e6eef6","#7fb0e0","#2c4a66","#263645"]},
+ spring:{i:"🌿",l:["#eff8ea","#fff","#1f3322","#3f8a2f","#c5e6b3","#d8ebcc"],d:["#111a12","#192518","#e8f4e2","#8fcf78","#2f4f28","#26381f"]},
+ summer:{i:"☀️",l:["#fff8e6","#fff","#33290f","#d98a0f","#ffd98a","#f0e2b8"],d:["#1d1807","#282110","#fbf1d6","#f2b84a","#5c4510","#3b3115"]},
+ fall:{i:"🍂",l:["#fbf0e4","#fff","#3a2418","#c0561e","#efc09a","#ecd7c3"],d:["#1c120b","#281a11","#f6e7da","#e0804a","#5e3118","#3b281b"]}
+};
+const seasonOf=m=>m===11||m<2?"winter":m<5?"spring":m<8?"summer":"fall";
+const root=document.documentElement;
+function theme(m=new Date().getMonth()){
+  const s=SEASONS[seasonOf(m)];
+  const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  const p=dark?s.d:s.l;
+  ["bg","card","ink","accent","accent2","line"].forEach((k,i)=>root.style.setProperty("--"+k,p[i]));
+  root.style.colorScheme=dark?"dark":"light";
+  document.querySelectorAll(".ico").forEach(e=>e.textContent=s.i);
+}
+theme();
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change",()=>theme(view.getMonth()));
+const pad=n=>String(n).padStart(2,"0");
+const iso=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const ord=n=>{const v=n%100,s=["th","st","nd","rd"];return n+(s[(v-20)%10]||s[v]||s[0])};
+const day0=d=>new Date(d.getFullYear(),d.getMonth(),d.getDate());
+const $=id=>document.getElementById(id);
+
+function renderBar(){
+  const now=day0(new Date());
+  const tot=WED-START, pct=Math.max(0,Math.min(1,(now-START)/tot));
+  $("fill").style.width=(pct*100).toFixed(2)+"%";
+  const bar=$("bar");
+  bar.querySelectorAll(".mk").forEach(e=>e.remove());
+  [["Official",0,"start"],["Engaged (est.)",(ENG-START)/tot,""],["Married (est.)",1,"end"]].forEach(([t,f,c])=>{
+    const m=document.createElement("div");m.className="mk "+c;m.style.left=(f*100)+"%";
+    const s=document.createElement("span");s.textContent=t;m.appendChild(s);bar.appendChild(m);
+  });
+  const together=Math.floor((now-START)/DAY), toEng=Math.ceil((ENG-now)/DAY), toWed=Math.ceil((WED-now)/DAY);
+  const st=$("stats");st.textContent="";
+  const add=(b,t)=>{const s=document.createElement("span");const x=document.createElement("b");x.textContent=b;s.append(x," "+t);st.appendChild(s)};
+  add((pct*100).toFixed(1)+"%","of the way to the wedding");
+  add(together.toLocaleString(),"days together");
+  if(toEng>0)add(toEng.toLocaleString(),"days to engagement");
+  add(Math.max(0,toWed).toLocaleString(),"days to wedding");
+}
+
+let view=new Date(); view.setDate(1);
+let events=[];
+
+function eventsOn(d){
+  const out=[], y=d.getFullYear(), m=d.getMonth(), dd=d.getDate();
+  if(m===9&&dd===4&&y>2025)out.push({title:"Official anniversary · "+ord(y-2025),sys:true});
+  if(iso(d)===iso(ENG))out.push({title:"Engagement (est.)",sys:true});
+  if(iso(d)===iso(WED))out.push({title:"Wedding (est.)",sys:true});
+  events.forEach(e=>{
+    const [ey,em,ed]=e.date.split("-").map(Number);
+    if(e.yearly){
+      if(em-1===m&&ed===dd&&y>=ey)out.push({id:e.id,title:e.title+(y>ey?" · "+ord(y-ey):""),raw:e});
+    }else if(e.date===iso(d))out.push({id:e.id,title:e.title,raw:e});
+  });
+  return out;
+}
+
+function render(){
+  $("title").textContent=MN[view.getMonth()]+" "+view.getFullYear();
+  theme(view.getMonth());
+  const g=$("grid");g.textContent="";
+  ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"].forEach(w=>{const e=document.createElement("div");e.className="dow";e.textContent=w;g.appendChild(e)});
+  const first=new Date(view.getFullYear(),view.getMonth(),1);
+  const start=new Date(first);start.setDate(1-first.getDay());
+  const todayIso=iso(new Date());
+  const weeks=Math.ceil((first.getDay()+new Date(view.getFullYear(),view.getMonth()+1,0).getDate())/7);
+  for(let i=0;i<weeks*7;i++){
+    const d=new Date(start);d.setDate(start.getDate()+i);
+    const c=document.createElement("div");
+    c.className="cell"+(d.getMonth()!==view.getMonth()?" out":"")+(iso(d)===todayIso?" today":"");
+    c.tabIndex=0;
+    const n=document.createElement("div");n.className="n";n.textContent=d.getDate();c.appendChild(n);
+    eventsOn(d).forEach(ev=>{
+      const b=document.createElement("button");b.className="chip"+(ev.sys?" sys":"");b.textContent=ev.title;
+      b.onclick=e=>{e.stopPropagation();openView(ev)};c.appendChild(b);
+    });
+    const ds=iso(d);
+    c.onclick=()=>openAdd(ds);
+    c.onkeydown=e=>{if(e.key==="Enter")openAdd(ds)};
+    g.appendChild(c);
+  }
+}
+
+const ov=$("ov"), modal=$("modal");
+const close=()=>ov.classList.remove("on");
+ov.onclick=e=>{if(e.target===ov)close()};
+document.addEventListener("keydown",e=>{if(e.key==="Escape")close()});
+function el(tag,props,...kids){const e=document.createElement(tag);Object.assign(e,props||{});kids.forEach(k=>e.append(k));return e}
+function banner(msg){const b=$("banner");b.textContent=msg;b.style.display=msg?"block":"none"}
+
+/* ---------- Supabase ---------- */
+const configured=!SUPABASE_URL.startsWith("YOUR_");
+const sb=configured?supabase.createClient(SUPABASE_URL,SUPABASE_ANON_KEY):null;
+
+async function load(){
+  if(!sb)return;
+  const {data,error}=await sb.from("anniversaries").select("id,title,date,yearly").order("date");
+  if(error){banner("Couldn’t load events: "+error.message);return}
+  banner("");
+  events=data.filter(e=>e.title&&e.date);
+  render();
+}
+
+let started=false, poll=null;
+function startSync(){
+  if(started)return;started=true;
+  load();
+  sb.channel("anniv").on("postgres_changes",{event:"*",schema:"public",table:"anniversaries"},load).subscribe();
+  poll=setInterval(load,60000);
+}
+function stopSync(){
+  started=false;clearInterval(poll);if(sb)sb.removeAllChannels();events=[];
+}
+document.addEventListener("visibilitychange",()=>{if(!document.hidden&&started)load()});
+
+function showApp(on){
+  $("app").style.display=on?"block":"none";
+  $("login").style.display=on?"none":"flex";
+  if(on){renderBar();render();startSync()}else stopSync();
+}
+
+function openAdd(dateStr){
+  modal.textContent="";
+  const t=el("input",{type:"text",maxLength:80,placeholder:"e.g. First date"});
+  const d=el("input",{type:"date",value:dateStr||iso(new Date())});
+  const y=el("input",{type:"checkbox",checked:true});
+  modal.append(el("h3",{textContent:"New anniversary"}),
+    el("label",{textContent:"What happened?"}),t,
+    el("label",{textContent:"Date"}),d,
+    el("label",{},y," Repeat every year"));
+  const save=el("button",{className:"pri",textContent:"Save"});
+  save.onclick=async()=>{
+    const title=t.value.trim();
+    if(!title||!d.value){t.focus();return}
+    save.disabled=true;
+    const {error}=await sb.from("anniversaries").insert({title,date:d.value,yearly:y.checked});
+    save.disabled=false;
+    if(error){banner("Couldn’t save: "+error.message);return}
+    close();load();
+  };
+  modal.append(el("div",{className:"row"},el("button",{textContent:"Cancel",onclick:close}),save));
+  ov.classList.add("on");t.focus();
+}
+
+function openView(ev){
+  modal.textContent="";
+  modal.append(el("h3",{textContent:ev.title}));
+  modal.append(el("div",{className:"note",textContent:ev.sys?"Built-in milestone.":ev.raw.date+(ev.raw.yearly?" · repeats yearly":"")}));
+  const row=el("div",{className:"row"});
+  if(!ev.sys){
+    row.append(el("button",{textContent:"Delete",onclick:async()=>{
+      const {error}=await sb.from("anniversaries").delete().eq("id",ev.id);
+      if(error){banner("Couldn’t delete: "+error.message);return}
+      close();load();
+    }}));
+  }
+  row.append(el("button",{className:"pri",textContent:"Close",onclick:close}));
+  modal.append(row);ov.classList.add("on");
+}
+
+$("prev").onclick=()=>{view.setMonth(view.getMonth()-1);render()};
+$("next").onclick=()=>{view.setMonth(view.getMonth()+1);render()};
+$("todayBtn").onclick=()=>{view=new Date();view.setDate(1);render()};
+$("addBtn").onclick=()=>openAdd(iso(new Date()));
+setInterval(renderBar,3600e3);
+
+/* ---------- Auth ---------- */
+async function signIn(){
+  $("lerr").textContent="";
+  if(!sb){$("lerr").textContent="Add your Supabase URL and key in index.html first.";return}
+  const {error}=await sb.auth.signInWithPassword({email:$("em").value.trim(),password:$("pw").value});
+  if(error)$("lerr").textContent=error.message;
+}
+$("signin").onclick=signIn;
+$("pw").onkeydown=e=>{if(e.key==="Enter")signIn()};
+$("signout").onclick=()=>sb.auth.signOut();
+
+if(sb){
+  sb.auth.onAuthStateChange((_e,session)=>showApp(!!session));
+  sb.auth.getSession().then(({data})=>showApp(!!data.session));
+}else{
+  $("lerr").textContent="Setup needed: add your Supabase URL and key in index.html.";
+}
+</script>
+</body>
+</html>
