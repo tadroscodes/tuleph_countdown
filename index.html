@@ -15,8 +15,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times N
 .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 h1{font-size:1.4rem;margin:0;font-weight:600;flex:1}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
-.bar{position:relative;height:16px;border-radius:99px;background:var(--accent2);margin:26px 0 30px}
-.fill{height:100%;border-radius:99px;background:var(--accent);transition:width .8s}
+.bar{position:relative;height:16px;border-radius:99px;background:var(--accent2);margin:26px 0 50px}.fill{height:100%;border-radius:99px;background:var(--accent);transition:width .8s}
 .mk{position:absolute;top:-6px;width:3px;height:28px;background:var(--ink);border-radius:2px;opacity:.7}
 .mk span{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:.7rem;white-space:nowrap;opacity:.85}
 .mk.end span{transform:translateX(-100%);left:100%}
@@ -124,10 +123,14 @@ function renderBar(){
   $("fill").style.width=(pct*100).toFixed(2)+"%";
   const bar=$("bar");
   bar.querySelectorAll(".mk").forEach(e=>e.remove());
-  [["Official",0,"start"],["Engaged (est.)",(ENG-START)/tot,""],["Married (est.)",1,"end"]].forEach(([t,f,c])=>{
+
+  const fd=d=>d.toLocaleDateString("en-US",{month:"short",year:"numeric"});
+  const fdd=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
+  [["Official\n"+fdd(START),0,"start"],["Engaged\n"+fd(ENG),(ENG-START)/tot,""],["Married\n"+fd(WED),1,"end"]].forEach(([t,f,c])=>{
     const m=document.createElement("div");m.className="mk "+c;m.style.left=(f*100)+"%";
-    const s=document.createElement("span");s.textContent=t;m.appendChild(s);bar.appendChild(m);
+    const s=document.createElement("span");s.textContent=t;s.style.whiteSpace="pre";s.style.textAlign=c==="end"?"right":c==="start"?"left":"center";m.appendChild(s);bar.appendChild(m);
   });
+
   const together=Math.floor((now-START)/DAY), toEng=Math.ceil((ENG-now)/DAY), toWed=Math.ceil((WED-now)/DAY);
   const st=$("stats");st.textContent="";
   const add=(b,t)=>{const s=document.createElement("span");const x=document.createElement("b");x.textContent=b;s.append(x," "+t);st.appendChild(s)};
@@ -143,8 +146,8 @@ let events=[];
 function eventsOn(d){
   const out=[], y=d.getFullYear(), m=d.getMonth(), dd=d.getDate();
   if(m===9&&dd===4&&y>2025)out.push({title:"Official anniversary · "+ord(y-2025),sys:true});
-  if(iso(d)===iso(ENG))out.push({title:"Engagement (est.)",sys:true});
-  if(iso(d)===iso(WED))out.push({title:"Wedding (est.)",sys:true});
+  if(iso(d)===iso(ENG))out.push({title:"Engagement",sys:true});
+  if(iso(d)===iso(WED))out.push({title:"Wedding",sys:true});
   events.forEach(e=>{
     const [ey,em,ed]=e.date.split("-").map(Number);
     if(e.yearly){
