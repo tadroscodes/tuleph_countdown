@@ -15,13 +15,15 @@ body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times N
 .top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
 h1{font-size:1.4rem;margin:0;font-weight:600;flex:1}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
-.bar{position:relative;height:16px;border-radius:99px;background:var(--accent2);margin:26px 0 50px}.fill{height:100%;border-radius:99px;background:var(--accent);transition:width .8s}
-.mk{position:absolute;top:-6px;width:3px;height:28px;background:var(--ink);border-radius:2px;opacity:.7}
-.mk span{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:.7rem;white-space:nowrap;opacity:.85}
+.bar{position:relative;height:16px;border-radius:99px;background:color-mix(in srgb,var(--ink) 9%,var(--card));margin:34px 0 34px}.mk span{position:absolute;top:30px;left:50%;transform:translateX(-50%);font-size:.7rem;white-space:nowrap;opacity:.85}
 .mk.end span{transform:translateX(-100%);left:100%}
 .mk.start span{transform:none;left:0}
+.mk .dt{top:auto;bottom:100%;margin-bottom:3px;font-weight:600}
 .stats{display:flex;flex-wrap:wrap;gap:6px 18px;font-size:.9rem}
 .stats b{color:var(--accent)}
+.big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.big b{font-size:2.6rem;line-height:1;color:var(--accent)}
+.big span{font-size:1rem;opacity:.8}
 .nav{display:flex;align-items:center;gap:8px;margin-bottom:10px}
 .nav h2{flex:1;margin:0;font-size:1.3rem;text-align:center}
 button{font:inherit;cursor:pointer;border:1px solid var(--line);background:var(--card);color:var(--ink);border-radius:10px;padding:8px 12px}
@@ -54,7 +56,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 <div id="login">
   <div class="modal">
-    <h3><span class="ico">🍂</span> Our Calendar</h3>
+    <h3><span class="ico">🍂</span> Tuleph's Wedding Countdown Calendar</h3>
     <label for="em">Email</label><input type="email" id="em" autocomplete="username">
     <label for="pw">Password</label><input type="password" id="pw" autocomplete="current-password">
     <div id="lerr"></div>
@@ -64,11 +66,12 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 
 <div class="wrap" id="app">
   <div class="top">
-    <h1><span class="ico">🍂</span> Our Calendar</h1>
+    <h1><span class="ico">🍂</span> Tuleph's Wedding Countdown Calendar</h1>
     <button id="signout">Sign out</button>
   </div>
   <div id="banner"></div>
   <div class="panel">
+    <div class="big"><b id="pct"></b> <span>of the way to our wedding</span></div>
     <div class="bar" id="bar"><div class="fill" id="fill" style="width:0"></div></div>
     <div class="stats" id="stats"></div>
   </div>
@@ -126,15 +129,17 @@ function renderBar(){
 
   const fd=d=>d.toLocaleDateString("en-US",{month:"short",year:"numeric"});
   const fdd=d=>d.toLocaleDateString("en-US",{month:"short",day:"numeric",year:"numeric"});
-  [["Official\n"+fdd(START),0,"start"],["Engaged\n"+fd(ENG),(ENG-START)/tot,""],["Married\n"+fd(WED),1,"end"]].forEach(([t,f,c])=>{
+  [["Official",fdd(START),0,"start"],["Engaged",fd(ENG),(ENG-START)/tot,""],["Married",fd(WED),1,"end"]].forEach(([t,dt,f,c])=>{
     const m=document.createElement("div");m.className="mk "+c;m.style.left=(f*100)+"%";
-    const s=document.createElement("span");s.textContent=t;s.style.whiteSpace="pre";s.style.textAlign=c==="end"?"right":c==="start"?"left":"center";m.appendChild(s);bar.appendChild(m);
+    const s=document.createElement("span");s.textContent=t;
+    const d=document.createElement("span");d.textContent=dt;d.className="dt";
+    m.append(d,s);bar.appendChild(m);
   });
 
   const together=Math.floor((now-START)/DAY), toEng=Math.ceil((ENG-now)/DAY), toWed=Math.ceil((WED-now)/DAY);
   const st=$("stats");st.textContent="";
   const add=(b,t)=>{const s=document.createElement("span");const x=document.createElement("b");x.textContent=b;s.append(x," "+t);st.appendChild(s)};
-  add((pct*100).toFixed(1)+"%","of the way to the wedding");
+  $("pct").textContent=(pct*100).toFixed(1)+"%";
   add(together.toLocaleString(),"days together");
   if(toEng>0)add(toEng.toLocaleString(),"days to engagement");
   add(Math.max(0,toWed).toLocaleString(),"days to wedding");
