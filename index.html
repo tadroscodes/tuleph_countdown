@@ -149,7 +149,6 @@ let events=[];
 
 function eventsOn(d){
   const out=[], y=d.getFullYear(), m=d.getMonth(), dd=d.getDate();
-  if(m===9&&dd===4&&y>2025)out.push({title:"Official anniversary · "+ord(y-2025),sys:true});
   if(iso(d)===iso(ENG))out.push({title:"Engagement",sys:true});
   if(iso(d)===iso(WED))out.push({title:"Wedding",sys:true});
   events.forEach(e=>{
