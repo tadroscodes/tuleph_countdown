@@ -123,9 +123,7 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <button class="pri" id="addBtn">+ Add</button>
   </div>
 <div class="grid" id="grid"></div>
-  <div style="text-align:center;margin-top:16px"><button id="signout">Sign out</button></div>
-</div>
-
+  <div style="display:flex;gap:8px;justify-content:center;margin-top:16px"><button id="modeBtn">🌙 Dark</button><button id="signout">Sign out</button></div></div>
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -150,7 +148,9 @@ function theme(m=new Date().getMonth()){
   const s=SEASONS[k];
   const r=document.getElementById("imgR");
   if(r&&!r.src.endsWith(k+".jpg")){r.style.visibility="visible";r.src=k+".jpg"}
-  const dark=matchMedia("(prefers-color-scheme: dark)").matches;
+  let saved=null;try{saved=localStorage.getItem("mode")}catch(e){}
+  const dark=saved?saved==="dark":matchMedia("(prefers-color-scheme: dark)").matches;
+  const tb=document.getElementById("modeBtn");if(tb)tb.textContent=dark?"☀️ Light":"🌙 Dark";
   const p=dark?s.d:s.l;
   ["bg","card","ink","accent","accent2","line"].forEach((k,i)=>root.style.setProperty("--"+k,p[i]));
   root.style.colorScheme=dark?"dark":"light";
@@ -321,6 +321,11 @@ async function signIn(){
 }
 $("signin").onclick=signIn;
 $("pw").onkeydown=e=>{if(e.key==="Enter")signIn()};
+$("modeBtn").onclick=()=>{
+  const dark=getComputedStyle(root).colorScheme==="dark";
+  try{localStorage.setItem("mode",dark?"light":"dark")}catch(e){}
+  theme(view.getMonth());
+};
 $("signout").onclick=()=>sb.auth.signOut();
 
 if(sb){
