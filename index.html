@@ -22,7 +22,8 @@ h1{font-size:1.4rem;margin:0;font-weight:600;flex:1}
 .mk.end span{transform:translateX(-100%);left:100%}
 .mk.start span{transform:none;left:0}
 .mk .dt{top:auto;bottom:100%;margin-bottom:3px;font-weight:600}
-.stats b{color:var(--accent)}
+.stats b{font-size:1.6rem;line-height:1.1;color:var(--accent)}.stats{display:grid;grid-auto-flow:column;grid-auto-columns:1fr;gap:8px;text-align:center;font-size:.8rem}
+.stats span{display:flex;flex-direction:column;align-items:center;gap:2px}
 .big{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
 .big b{font-size:2.6rem;line-height:1;color:var(--accent)}
 .big span{font-size:1rem;opacity:.8}
@@ -137,7 +138,7 @@ function renderBar(){
   });
   const together=Math.floor((now-START)/DAY), toEng=Math.ceil((ENG-now)/DAY), toWed=Math.ceil((WED-now)/DAY);
   const st=$("stats");st.textContent="";
-  const add=(b,t)=>{const s=document.createElement("span");const x=document.createElement("b");x.textContent=b;s.append(x," "+t);st.appendChild(s)};
+  const add=(b,t)=>{const s=document.createElement("span");const x=document.createElement("b");x.textContent=b;s.append(x,t);st.appendChild(s)};
   $("pct").textContent=(pct*100).toFixed(1)+"%";
   add(together.toLocaleString(),"days together");
   if(toEng>0)add(toEng.toLocaleString(),"days to engagement");
