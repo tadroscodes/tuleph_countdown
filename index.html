@@ -12,8 +12,10 @@ html{scroll-padding-top:env(safe-area-inset-top,0px)}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:Georgia,"Times New Roman",serif;transition:background .6s,color .6s}
 .wrap{max-width:960px;margin:0 auto;padding:16px}
-.top{display:flex;align-items:center;gap:8px;margin-bottom:12px}
-h1{font-size:1.4rem;margin:0;font-weight:600;flex:1}
+.top{display:flex;align-items:center;gap:12px;margin-bottom:12px}
+.top h1{text-align:center}
+.pic{width:64px;height:64px;object-fit:cover;border-radius:50%;border:2px solid var(--accent);background:var(--accent2);flex:none}
+@media(max-width:560px){.pic{width:52px;height:52px}}h1{font-size:1.4rem;margin:0;font-weight:600;flex:1}
 .panel{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:16px}
 .bar{position:relative;height:16px;border-radius:99px;background:var(--line);background:color-mix(in srgb,var(--ink) 9%,var(--card));margin:34px 0 34px}
 .fill{height:100%;border-radius:99px;background:var(--accent2);background:color-mix(in srgb,var(--accent) 55%,var(--card));transition:width .8s}
@@ -53,9 +55,43 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 #login{min-height:80vh;display:flex;align-items:center;justify-content:center;padding:16px}
 #login .modal{max-width:340px;border:1px solid var(--line)}
 #lerr{color:var(--accent);font-size:.85rem;min-height:1.2em;margin-top:8px}
+.scene{position:fixed;left:0;bottom:0;width:100%;height:45vh;z-index:0;pointer-events:none;opacity:.1}
+.scene .tk{fill:var(--ink)}
+.scene .lf{fill:var(--accent)}
+.wrap,#login{position:relative;z-index:1}
+.panel{background:color-mix(in srgb,var(--card) 80%,transparent)}
+.cell{background:color-mix(in srgb,var(--card) 80%,transparent)}
 </style>
 </head>
 <body>
+<svg class="scene" viewBox="0 0 1200 400" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+  <defs>
+    <g id="tree">
+      <rect class="tk" x="-8" y="-150" width="16" height="150"/>
+      <circle class="lf" cx="0" cy="-190" r="70"/>
+      <circle class="lf" cx="-48" cy="-150" r="50"/>
+      <circle class="lf" cx="48" cy="-155" r="52"/>
+      <circle class="lf" cx="0" cy="-240" r="48"/>
+    </g>
+    <g id="bench">
+      <rect class="tk" x="-80" y="-95" width="160" height="6" rx="3"/>
+      <rect class="tk" x="-80" y="-80" width="160" height="6" rx="3"/>
+      <rect class="tk" x="-70" y="-95" width="6" height="50"/>
+      <rect class="tk" x="64" y="-95" width="6" height="50"/>
+      <rect class="tk" x="-85" y="-48" width="170" height="8" rx="3"/>
+      <rect class="tk" x="-70" y="-40" width="8" height="40"/>
+      <rect class="tk" x="62" y="-40" width="8" height="40"/>
+    </g>
+  </defs>
+  <rect class="lf" x="0" y="378" width="1200" height="22"/>
+  <use href="#tree" transform="translate(90 380) scale(1.25)"/>
+  <use href="#tree" transform="translate(250 380) scale(.8)"/>
+  <use href="#tree" transform="translate(425 380) scale(1.05)"/>
+  <use href="#bench" transform="translate(600 380) scale(1.1)"/>
+  <use href="#tree" transform="translate(775 380) scale(1.05)"/>
+  <use href="#tree" transform="translate(950 380) scale(.8)"/>
+  <use href="#tree" transform="translate(1110 380) scale(1.25)"/>
+</svg>
 
 <div id="login">
   <div class="modal">
@@ -68,9 +104,10 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
 </div>
 
 <div class="wrap" id="app">
-  <div class="top">
-    <h1><span class="ico">🍂</span> Tuleph's Wedding Countdown Calendar</h1>
-    <button id="signout">Sign out</button>
+<div class="top">
+    <img id="imgL" class="pic" src="left.jpg" alt="" onerror="this.style.visibility='hidden'">
+    <h1><span class="ico">🍂</span> Our Calendar</h1>
+    <img id="imgR" class="pic" src="fall.jpg" alt="" onerror="this.style.visibility='hidden'">
   </div>
   <div id="banner"></div>
 <div class="big"><b id="pct"></b> <span>of the way to our wedding</span></div>
@@ -84,7 +121,8 @@ button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline
     <button id="todayBtn">Today</button>
     <button class="pri" id="addBtn">+ Add</button>
   </div>
-  <div class="grid" id="grid"></div>
+<div class="grid" id="grid"></div>
+  <div style="text-align:center;margin-top:16px"><button id="signout">Sign out</button></div>
 </div>
 
 <div class="ov" id="ov"><div class="modal" id="modal"></div></div>
@@ -107,7 +145,10 @@ const SEASONS={
 const seasonOf=m=>m===11||m<2?"winter":m<5?"spring":m<8?"summer":"fall";
 const root=document.documentElement;
 function theme(m=new Date().getMonth()){
-  const s=SEASONS[seasonOf(m)];
+  const k=seasonOf(m);
+  const s=SEASONS[k];
+  const r=document.getElementById("imgR");
+  if(r&&!r.src.endsWith(k+".jpg")){r.style.visibility="visible";r.src=k+".jpg"}
   const dark=matchMedia("(prefers-color-scheme: dark)").matches;
   const p=dark?s.d:s.l;
   ["bg","card","ink","accent","accent2","line"].forEach((k,i)=>root.style.setProperty("--"+k,p[i]));
